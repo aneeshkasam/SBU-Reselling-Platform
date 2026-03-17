@@ -14,9 +14,10 @@ type HomePageProps = {
 export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <MarketplaceBrowser
-      eyebrow="Marketplace"
-      title="Find campus listings fast."
-      description="Browse what students around Stony Brook are selling right now. Search by keyword, narrow by condition, sort the newest posts first, or dial in a price range."
+      eyebrow="Seawolf Marketplace"
+      title="Buy and sell around campus without leaving Stony Brook."
+      description="From textbooks and dorm essentials to electronics and event tickets, Seawolf Market helps students find what they need nearby, fast."
+      variant="home"
       searchParams={searchParams}
     />
   );

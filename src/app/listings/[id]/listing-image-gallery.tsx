@@ -46,9 +46,6 @@ export function ListingImageGallery({
               className="object-cover transition duration-300 group-hover:scale-[1.03]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-80" />
-            <span className="absolute bottom-4 left-4 rounded-full border border-white/15 bg-black/45 px-3 py-1 text-xs uppercase tracking-[0.2em] text-white">
-              Open image
-            </span>
           </button>
         ))}
       </div>

@@ -12,20 +12,19 @@ export default async function NewListingPage() {
 
   return (
     <main className="page-shell">
-      <div className="page-container grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        <section className="space-y-5">
-          <p className="eyebrow">Create Listing</p>
-          <h1 className="page-title max-w-3xl">
-            Publish something students can buy today.
-          </h1>
-          <p className="page-copy max-w-xl">
-            This is the first seller workflow in the app. Right now it focuses
-            on the core data we need: title, price, category, condition, and a
-            strong description.
-          </p>
-        </section>
+      <div className="page-container">
+        <section className="section-panel post-shell">
+          <div className="post-header">
+            <div className="post-heading">
+              <p className="eyebrow">Create Listing</p>
+              <h1 className="section-title mt-3">Post something worth clicking on</h1>
+              <p className="page-copy mt-3 max-w-2xl">
+                Add the essentials, write like a student would read it, and
+                give buyers enough photos to trust what they are seeing.
+              </p>
+            </div>
+          </div>
 
-        <section className="section-panel p-8">
           <CreateListingForm />
         </section>
       </div>

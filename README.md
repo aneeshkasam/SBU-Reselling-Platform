@@ -1,152 +1,206 @@
-# SBU Reselling Platform
+# Seawolf Market
 
-Campus marketplace foundation for Stony Brook University students.
+Seawolf Market is a campus resale platform built for Stony Brook students. The goal of the project is to make buying and selling around campus easier while still keeping student verification, moderation, messaging, and admin controls in place.
 
-## Stack
+This project started as a simple marketplace idea and grew into a full-stack app with listings, saved items, chat between buyers and sellers, AI-assisted posting, verification review, and report moderation.
 
-- Next.js 16 with App Router
+## What the app does
+
+- lets students create and manage listings
+- lets buyers browse, save, and message sellers
+- supports student verification and admin review
+- includes report workflows for listings and messages
+- uses AI to help generate listing descriptions and categories
+- supports image uploads for listings
+
+## Tech stack
+
+- Next.js
 - TypeScript
-- Tailwind CSS 4
-- Zod for schema validation
+- PostgreSQL
+- Prisma
+- Auth.js / NextAuth
+- Zod
+- OpenAI API
+- Cloudinary
+- Neon
+- Vercel
 
-## Project goals
+## Main features
 
-- Student-only marketplace access
-- Role-based permissions for buyers, sellers, and admins
-- Prisma + PostgreSQL for persistence
-- OpenAI-assisted listing categorization and description generation
-- Real-time messaging between buyers and sellers
+### User features
 
-## Getting started
+- sign up and sign in
+- create, edit, and delete listings
+- upload listing photos
+- browse and search listings
+- save listings for later
+- message sellers directly
+- get AI help while creating a listing
 
-1. Install dependencies:
+### Admin features
 
-```bash
-npm install
-```
+- review student verification requests
+- review reports
+- manage flagged listings from the admin dashboard
+- update user roles
 
-2. Copy the environment template and fill in the values:
+## Project structure
+
+Here are the main folders that matter:
+
+- `src/app`
+  - pages, routes, and UI
+- `src/components`
+  - reusable UI pieces
+- `src/lib`
+  - helpers, Prisma client, validation, uploads, and shared logic
+- `prisma`
+  - database schema and migrations
+- `public`
+  - static files and images
+
+## Environment variables
+
+Create a local env file first:
 
 ```bash
 cp .env.example .env.local
 ```
 
-3. Start the development server:
+The main variables used in this project are:
+
+```env
+DATABASE_URL="postgresql://..."
+NEXTAUTH_SECRET="..."
+NEXTAUTH_URL="http://localhost:3000"
+OPENAI_API_KEY="sk-..."
+OPENAI_MODEL="gpt-5.1"
+CLOUDINARY_CLOUD_NAME="..."
+CLOUDINARY_API_KEY="..."
+CLOUDINARY_API_SECRET="..."
+```
+
+## Running the project locally
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Generate the Prisma client:
+
+```bash
+npm run prisma:generate
+```
+
+If you are using the local Docker database:
+
+```bash
+npm run db:start
+npm run prisma:migrate
+```
+
+Start the dev server:
 
 ```bash
 npm run dev
 ```
 
-## Deployment prep
+Then open:
 
-This repo is prepared for a Vercel-style deployment with Prisma migrations.
+```text
+http://localhost:3000
+```
 
-Relevant scripts:
+## Useful commands
+
+```bash
+npm run dev
+npm run lint
+npm run typecheck
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:deploy
+npm run prisma:studio
+```
+
+## Database setup
+
+This project uses Prisma with PostgreSQL.
+
+The schema is here:
+
+- `prisma/schema.prisma`
+
+The migrations are here:
+
+- `prisma/migrations`
+
+For local development, a Docker Postgres setup is included through `docker-compose.yml`.
+
+For deployment, Neon was used as the hosted PostgreSQL option.
+
+## Image uploads
+
+Listing images can work in two ways:
+
+- local fallback for development
+- Cloudinary for production-style storage
+
+If Cloudinary keys are present, uploads go there. If not, the app can still use local file storage during development.
+
+## Deployment notes
+
+This repo is prepared for Vercel deployment.
+
+Important scripts:
 
 ```bash
 npm run vercel-build
 npm run prisma:deploy
 ```
 
-What `vercel-build` does:
+`vercel-build` does three things:
 
 1. generates the Prisma client
-2. runs production migrations with `prisma migrate deploy`
+2. runs production migrations
 3. builds the Next.js app
 
-A [`vercel.json`](/Users/aneeshkasam/Documents/GitHub/SBU-Reselling-Platform/vercel.json) file is included so Vercel uses that build command automatically.
+## Current status
 
-## Production environment variables
+The app currently includes:
 
-For production you should set:
+- authentication
+- listings
+- search and filters
+- saved listings
+- messaging
+- AI-assisted posting
+- student verification
+- moderation and reports
+- admin controls
 
-```env
-DATABASE_URL="postgresql://..."
-NEXTAUTH_SECRET="generate-a-random-secret"
-NEXTAUTH_URL="https://your-production-domain.vercel.app"
-OPENAI_API_KEY="sk-..."
-OPENAI_MODEL="gpt-5.1"
-```
+## Notes
 
-To generate a secure auth secret locally:
+This project was built as a campus marketplace experience, so a lot of the design and workflow decisions were made around what students actually need:
 
-```bash
-openssl rand -base64 32
-```
+- quick posting
+- easy contact between buyer and seller
+- clear listing details
+- moderation tools for safety
 
-## Recommended deployment path
+## Future improvements
 
-1. Push this repo to GitHub
-2. Create a hosted PostgreSQL database
-3. Add the production env vars in Vercel
-4. Import the repo into Vercel
-5. Let Vercel run `npm run vercel-build`
-6. Test auth, listings, messaging, admin routes, and AI assist on the live URL
+Some good next steps would be:
 
-## Image storage
+- better live or real-time chat updates
+- stronger seller review/rating logic
+- more analytics on the admin side
+- more polished mobile UI
+- automated testing
 
-Listing images are now production-ready when Cloudinary is configured.
+## Author
 
-Set these environment variables in production:
-
-```env
-CLOUDINARY_CLOUD_NAME="your-cloudinary-cloud-name"
-CLOUDINARY_API_KEY="your-cloudinary-api-key"
-CLOUDINARY_API_SECRET="your-cloudinary-api-secret"
-```
-
-Current behavior:
-
-- if Cloudinary env vars are present, uploads go to Cloudinary
-- if they are not present, uploads fall back to local filesystem storage for development
-
-That means:
-
-- local development still works without extra setup
-- production deployment can use durable hosted image storage
-
-## Database workflow
-
-The Prisma schema already has an initial SQL migration at:
-
-`prisma/migrations/20260314000000_init/migration.sql`
-
-Once PostgreSQL is available, the normal local flow is:
-
-```bash
-npm run db:start
-npm run prisma:migrate
-npm run prisma:generate
-```
-
-Useful commands:
-
-```bash
-npm run prisma:studio
-npm run db:stop
-```
-
-## Local PostgreSQL
-
-A `docker-compose.yml` file is included for local Postgres.
-
-Default local connection:
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sbu_marketplace"
-```
-
-## Current foundation
-
-- App Router project scaffolded
-- Shared validation folder added under `src/lib/validation`
-- Server environment validation helper added under `src/lib/env.ts`
-- Marketplace landing page replaces the default template
-
-## Current implementation steps
-
-1. Add Cloudinary env vars in production
-2. Deploy to Vercel with hosted PostgreSQL
-3. Add testing and production hardening
-4. Improve admin control workflows
-5. Polish real-time or near-real-time messaging updates
+Built as a full-stack marketplace project for the Stony Brook resale use case.

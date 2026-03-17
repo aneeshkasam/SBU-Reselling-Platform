@@ -7,6 +7,7 @@ import { toggleFavorite, type FavoriteState } from "./favorite-actions";
 type FavoriteButtonProps = {
   listingId: string;
   isFavorited: boolean;
+  compact?: boolean;
 };
 
 const initialState: FavoriteState = { error: null };
@@ -14,6 +15,7 @@ const initialState: FavoriteState = { error: null };
 export function FavoriteButton({
   listingId,
   isFavorited,
+  compact = false,
 }: FavoriteButtonProps) {
   const action = toggleFavorite.bind(null, listingId);
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -23,7 +25,7 @@ export function FavoriteButton({
       <button
         type="submit"
         disabled={isPending}
-        className="button-secondary w-full disabled:cursor-not-allowed disabled:opacity-70"
+        className={`button-secondary ${compact ? "listing-save-button" : "w-full"} disabled:cursor-not-allowed disabled:opacity-70`}
       >
         {isPending
           ? "Updating..."

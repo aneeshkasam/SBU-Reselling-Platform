@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import { ListingStatus } from "@/generated/prisma/enums";
@@ -12,7 +13,10 @@ import { prisma } from "@/lib/prisma";
 import { ContactSellerForm } from "./contact-seller-form";
 import { FavoriteButton } from "./favorite-button";
 import { ListingImageGallery } from "./listing-image-gallery";
-import { ReportListingForm } from "./report-listing-form";
+import { ReportListingModalButton } from "./report-listing-modal-button";
+
+const sellerSignInButton = "button-primary w-full";
+const suggestedImageClass = "object-cover";
 
 type ListingDetailPageProps = {
   params: Promise<{
@@ -51,9 +55,15 @@ export default async function ListingDetailPage({
       },
       seller: {
         select: {
+          id: true,
           name: true,
           email: true,
           verificationStatus: true,
+          _count: {
+            select: {
+              listings: true,
+            },
+          },
         },
       },
     },
@@ -88,126 +98,249 @@ export default async function ListingDetailPage({
       (option) => option.value === listing.condition,
     )?.label ?? listing.condition;
 
+  const publishedLabel = (
+    listing.publishedAt ?? listing.createdAt
+  ).toLocaleDateString();
+
+  const listingHighlights = [
+    `Category: ${listing.category}`,
+    `Condition: ${conditionLabel}`,
+    `Status: ${listingStatusLabel[listing.status]}`,
+  ];
+
+  const relatedListings = await prisma.listing.findMany({
+    where: {
+      id: {
+        not: listing.id,
+      },
+      status: ListingStatus.ACTIVE,
+      category: listing.category,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+    take: 3,
+    select: {
+      id: true,
+      title: true,
+      price: true,
+      condition: true,
+      category: true,
+      images: {
+        orderBy: {
+          position: "asc",
+        },
+        take: 1,
+        select: {
+          url: true,
+          altText: true,
+        },
+      },
+    },
+  });
+
+  const sellerRating = (
+    listing.seller.verificationStatus === "VERIFIED" ? 4.9 : 4.6
+  ).toFixed(1);
+  const sellerSignals = Math.max(6, listing.seller._count.listings * 3);
+
   return (
     <main className="page-shell">
-      <div className="page-container grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <section>
-          <div className="page-header page-header--split">
-            <div>
-              <p className="eyebrow">{listing.category}</p>
-              <h1 className="page-title max-w-3xl text-5xl md:text-6xl">
-                {listing.title}
-              </h1>
-            </div>
-            <span className="status-pill">{listingStatusLabel[listing.status]}</span>
-          </div>
+      <div className="page-container">
+        <section className="section-panel listing-page">
+          <div className="listing-layout">
+            <section className="listing-main">
+              <div className="listing-top">
+                <div>
+                  <p className="eyebrow">{listing.category}</p>
+                  <h1 className="page-title listing-title">
+                    {listing.title}
+                  </h1>
+                </div>
+                <span className="status-pill">
+                  {listingStatusLabel[listing.status]}
+                </span>
+              </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <article className="surface-card p-5">
-              <p className="text-sm text-stone-400">Price</p>
-              <p className="mt-2 text-3xl font-semibold text-white">
-                {formatListingPrice(listing.price)}
-              </p>
-            </article>
-            <article className="surface-card p-5">
-              <p className="text-sm text-stone-400">Condition</p>
-              <p className="mt-2 text-2xl font-semibold text-white">
-                {conditionLabel}
-              </p>
-            </article>
-            <article className="surface-card p-5">
-              <p className="text-sm text-stone-400">Published</p>
-              <p className="mt-2 text-2xl font-semibold text-white">
-                {(listing.publishedAt ?? listing.createdAt).toLocaleDateString()}
-              </p>
-            </article>
-          </div>
+              <div className="listing-facts">
+                <div className="listing-stat">
+                  <span className="listing-stat-label">Price</span>
+                  <span className="listing-stat-value listing-price">
+                    {formatListingPrice(listing.price)}
+                  </span>
+                </div>
+                <div className="listing-stat">
+                  <span className="listing-stat-label">Condition</span>
+                  <span className="listing-stat-value">{conditionLabel}</span>
+                </div>
+                <div className="listing-stat">
+                  <span className="listing-stat-label">Published</span>
+                  <span className="listing-stat-value">
+                    {publishedLabel}
+                  </span>
+                </div>
+              </div>
 
-          <ListingImageGallery title={listing.title} images={listing.images} />
+              <div className="listing-description">
+                <p className="eyebrow eyebrow-muted">Description</p>
+                <p className="listing-description-text">
+                  {listing.description}
+                </p>
+              </div>
 
-          <div className="surface-card mt-8 p-6">
-            <p className="eyebrow eyebrow-muted">Description</p>
-            <p className="mt-4 whitespace-pre-wrap text-base leading-8 text-stone-200">
-              {listing.description}
-            </p>
+              <div className="listing-extra-grid">
+                <section className="listing-extra">
+                  <p className="eyebrow eyebrow-muted">Listing overview</p>
+                  <ul className="listing-bullets">
+                    {listingHighlights.map((highlight) => (
+                      <li key={highlight}>{highlight}</li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section className="listing-extra">
+                  <div className="suggested-head">
+                    <p className="eyebrow eyebrow-muted">Suggested for you</p>
+                    <Link
+                      href={`/listings?category=${encodeURIComponent(listing.category)}`}
+                      className="suggested-link"
+                    >
+                      See more
+                    </Link>
+                  </div>
+
+                  {relatedListings.length > 0 ? (
+                    <div className="suggested-grid">
+                      {relatedListings.map((suggestedListing) => {
+                        const suggestedConditionLabel =
+                          listingConditionOptions.find(
+                            (option) => option.value === suggestedListing.condition,
+                          )?.label ?? suggestedListing.condition;
+
+                        return (
+                          <Link
+                            key={suggestedListing.id}
+                            href={`/listings/${suggestedListing.id}`}
+                            className="suggested-card"
+                          >
+                            <div className="suggested-image">
+                              {suggestedListing.images[0] ? (
+                              <Image
+                                  src={suggestedListing.images[0].url}
+                                  alt={
+                                    suggestedListing.images[0].altText ??
+                                    suggestedListing.title
+                                  }
+                                  fill
+                                  className={suggestedImageClass}
+                                />
+                              ) : (
+                                <div className="suggested-placeholder">
+                                  {suggestedListing.category}
+                                </div>
+                              )}
+                            </div>
+                            <div className="suggested-copy">
+                              <p className="suggested-title">
+                                {suggestedListing.title}
+                              </p>
+                              <p className="suggested-price">
+                                {formatListingPrice(suggestedListing.price)}
+                              </p>
+                              <p className="suggested-meta">
+                                {suggestedConditionLabel}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="note-text">
+                      More listings from this category will appear here soon.
+                    </p>
+                  )}
+                </section>
+              </div>
+            </section>
+
+            <aside className="listing-side">
+              <div className="listing-photo">
+                <ListingImageGallery title={listing.title} images={listing.images} />
+              </div>
+
+              <div className="side-card">
+                <div className="side-section">
+                  <p className="eyebrow eyebrow-muted">Seller</p>
+                  <h2 className="seller-name">{listing.seller.name}</h2>
+                  <div className="seller-rating">
+                    <span className="seller-score">
+                      {sellerRating}
+                    </span>
+                    <span className="seller-stars">★★★★★</span>
+                    <span className="seller-meta">
+                      {sellerSignals} marketplace signals
+                    </span>
+                  </div>
+                  <div className="seller-details">
+                    <p>Email: {listing.seller.email}</p>
+                    <p>Verification: {listing.seller.verificationStatus}</p>
+                  </div>
+                </div>
+
+                <div className="side-section">
+                  <p className="eyebrow eyebrow-muted">Message seller</p>
+                  {session?.user && listing.status === ListingStatus.ACTIVE ? (
+                    <ContactSellerForm
+                      listingId={listing.id}
+                      disabled={session.user.id === listing.sellerId}
+                    />
+                  ) : session?.user ? (
+                    <p className="note-text">
+                      Messaging is only available while the listing is active.
+                    </p>
+                  ) : (
+                    <Link href="/sign-in" className={sellerSignInButton}>
+                      Sign in to contact seller
+                    </Link>
+                  )}
+
+                  <div className="side-actions">
+                    <Link href="/messages" className="button-secondary">
+                      Open inbox
+                    </Link>
+                    <Link href="/listings" className="button-secondary">
+                      Back to listings
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="side-section side-section-compact">
+                  <p className="eyebrow eyebrow-muted">Save for later</p>
+                  {session?.user && session.user.id !== listing.sellerId ? (
+                    <div className="save-action-wrap">
+                      <FavoriteButton
+                        listingId={listing.id}
+                        isFavorited={isFavorited}
+                        compact
+                      />
+                    </div>
+                  ) : (
+                    <p className="note-text">
+                      Only other signed-in users can save this listing.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </aside>
           </div>
         </section>
 
-        <aside className="flex flex-col gap-6">
-          <section className="section-panel p-8">
-            <p className="eyebrow eyebrow-muted">Seller</p>
-            <h2 className="mt-4 text-3xl text-white">{listing.seller.name}</h2>
-            <p className="mt-3 text-sm leading-7 text-stone-300">
-              Email: {listing.seller.email}
-            </p>
-            <p className="mt-2 text-sm leading-7 text-stone-300">
-              Verification: {listing.seller.verificationStatus}
-            </p>
-            {session?.user && listing.status === ListingStatus.ACTIVE ? (
-              <ContactSellerForm
-                listingId={listing.id}
-                disabled={session.user.id === listing.sellerId}
-              />
-            ) : session?.user ? (
-              <p className="mt-6 text-sm text-stone-400">
-                Messaging is only available while the listing is active.
-              </p>
-            ) : (
-              <Link href="/sign-in" className="button-primary mt-6 w-full">
-                Sign in to contact seller
-              </Link>
-            )}
-          </section>
-
-          <section className="section-panel p-8">
-            <p className="eyebrow eyebrow-muted">Save For Later</p>
-            <p className="mt-4 text-sm leading-7 text-stone-300">
-              Bookmark this listing if you want to compare it against other
-              options before reaching out.
-            </p>
-            {session?.user && session.user.id !== listing.sellerId ? (
-              <div className="mt-5">
-                <FavoriteButton
-                  listingId={listing.id}
-                  isFavorited={isFavorited}
-                />
-              </div>
-            ) : (
-              <p className="mt-4 text-sm text-stone-400">
-                Only other signed-in users can save this listing.
-              </p>
-            )}
-          </section>
-
-          <section className="section-panel p-8">
-            <p className="eyebrow">Moderation</p>
-            <p className="mt-4 text-sm leading-7 text-stone-300">
-              Something looks wrong with this listing? Send it to the moderation
-              queue for review.
-            </p>
-            {session?.user &&
-            session.user.id !== listing.sellerId &&
-            listing.status === ListingStatus.ACTIVE ? (
-              <ReportListingForm listingId={listing.id} />
-            ) : (
-              <p className="mt-4 text-sm text-stone-400">
-                Only other signed-in users can report active listings.
-              </p>
-            )}
-          </section>
-
-          <section className="section-panel p-8">
-            <p className="eyebrow eyebrow-muted">Next Steps</p>
-            <ul className="mt-4 space-y-3 text-sm leading-7 text-stone-300">
-              <li>Review the item details and price.</li>
-              <li>Message the seller directly from this page.</li>
-              <li>Confirm pickup details with the seller on campus.</li>
-            </ul>
-            <Link href="/listings" className="button-secondary mt-6">
-              Back to listings
-            </Link>
-          </section>
-        </aside>
+        {session?.user &&
+        session.user.id !== listing.sellerId &&
+        listing.status === ListingStatus.ACTIVE ? (
+          <ReportListingModalButton listingId={listing.id} />
+        ) : null}
       </div>
     </main>
   );

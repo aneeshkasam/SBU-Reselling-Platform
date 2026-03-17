@@ -69,5 +69,5 @@ export function parsePriceFilter(value?: string) {
     return null;
   }
 
-  return parsed;
+  return parsed.toFixed(2);
 }

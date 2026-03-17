@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { auth, signOut } from "../../auth";
@@ -13,13 +14,22 @@ export async function SiteHeader() {
 
   return (
     <header className="site-header">
-      <div className="site-header__inner">
+      <div className="header-inner">
         <div className="flex items-center gap-8">
-          <Link href="/" className="site-brand">
-            <span className="site-brand__mark">SB</span>
-            <span className="site-brand__text">
-              <span className="site-brand__title">Seawolf Market</span>
-              <span className="site-brand__subtitle">
+          <Link href="/" className="brand-link">
+            <span className="brand-badge">
+              <Image
+                src="/SeawolfMarketLogo.png"
+                alt="Seawolf Market logo"
+                width={42}
+                height={42}
+                className="brand-image"
+                priority
+              />
+            </span>
+            <span className="brand-copy">
+              <span className="brand-title">Seawolf Market</span>
+              <span className="brand-subtitle">
                 Stony Brook Marketplace
               </span>
             </span>
@@ -27,13 +37,13 @@ export async function SiteHeader() {
 
           <nav className="site-nav" aria-label="Primary">
             {primaryLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="site-nav__link">
+              <Link key={link.href} href={link.href} className="nav-link">
                 {link.label}
               </Link>
             ))}
             {session?.user?.role === "ADMIN" ? (
-              <Link href="/admin/reports" className="site-nav__link">
-                Admin
+              <Link href="/admin" className="nav-link">
+                Admin controls
               </Link>
             ) : null}
           </nav>

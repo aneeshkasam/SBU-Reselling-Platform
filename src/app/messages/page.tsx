@@ -6,6 +6,18 @@ import { getUnreadMessageCount } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { auth } from "../../../auth";
 
+const unreadPillClass =
+  "mt-2 inline-flex rounded-full border border-[#e7c3c7] bg-[#fff3f4] px-4 py-2 text-sm font-semibold text-[#990f1c]";
+const emptyInboxText =
+  "mt-3 max-w-xl text-sm leading-7 text-stone-400";
+const inboxGrid = "grid gap-4";
+const inboxCard =
+  "section-panel p-6 transition hover:-translate-y-1 hover:border-[#f0b4ad]/30";
+const inboxCardTop = "flex flex-wrap items-start justify-between gap-4";
+const inboxLabel = "text-xs uppercase tracking-[0.2em] text-stone-500";
+const inboxFooter =
+  "mt-6 flex items-center justify-between gap-4 border-t border-white/10 pt-4";
+
 export default async function MessagesPage() {
   const session = await auth();
 
@@ -71,7 +83,7 @@ export default async function MessagesPage() {
             Buyers and sellers meet here. Each thread stays anchored to a
             listing so pickup plans and item details stay in context.
           </p>
-          <div className="mt-2 inline-flex rounded-full border border-[#e7c3c7] bg-[#fff3f4] px-4 py-2 text-sm font-semibold text-[#990f1c]">
+          <div className={unreadPillClass}>
             {totalUnreadCount} unread{" "}
             {totalUnreadCount === 1 ? "message" : "messages"}
           </div>
@@ -82,7 +94,7 @@ export default async function MessagesPage() {
             <h2 className="text-2xl font-semibold text-white">
               No conversations yet.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-stone-400">
+            <p className={emptyInboxText}>
               Browse the marketplace and message a seller to start your first
               thread.
             </p>
@@ -91,7 +103,7 @@ export default async function MessagesPage() {
             </Link>
           </section>
         ) : (
-          <section className="grid gap-4">
+          <section className={inboxGrid}>
             {conversations.map((conversation) => {
               const latestMessage = conversation.messages[0];
               const unreadCount = conversation.messages.filter(
@@ -108,11 +120,11 @@ export default async function MessagesPage() {
                 <Link
                   key={conversation.id}
                   href={`/messages/${conversation.id}`}
-                  className="section-panel p-6 transition hover:-translate-y-1 hover:border-[#f0b4ad]/30"
+                  className={inboxCard}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className={inboxCardTop}>
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-stone-500">
+                      <p className={inboxLabel}>
                         Listing
                       </p>
                       <h2 className="mt-2 text-3xl text-white">
@@ -134,7 +146,7 @@ export default async function MessagesPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between gap-4 border-t border-white/10 pt-4">
+                  <div className={inboxFooter}>
                     <p
                       className={`max-w-3xl text-sm leading-7 ${
                         unreadCount > 0

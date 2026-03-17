@@ -7,6 +7,21 @@ import { getUnreadMessageCount } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { auth, signOut } from "../../../auth";
 
+const dashboardLayout = "page-container flex max-w-5xl flex-col gap-8";
+const statsGrid = "grid gap-4 md:grid-cols-2 xl:grid-cols-5";
+const sectionTopRow = "flex flex-wrap items-center justify-between gap-4";
+const emptyListingText = "mt-2 max-w-xl text-sm leading-7 text-stone-400";
+const listingGrid = "mt-6 grid gap-4 md:grid-cols-2";
+const noImageClass = "flex h-full items-center justify-center text-sm text-stone-500";
+const listingCardTop = "flex items-start justify-between gap-4";
+const listingCategoryText = "text-xs uppercase tracking-[0.2em] text-stone-500";
+const listingTitleText = "mt-2 text-xl font-semibold text-white";
+const listingBottomRow = "mt-6 flex items-end justify-between gap-4";
+const priceLabelText = "text-sm text-stone-400";
+const priceValueText = "mt-1 text-2xl font-semibold text-white";
+const listingDateText = "text-sm text-stone-500";
+const footerLinks = "flex flex-wrap gap-4";
+
 export default async function DashboardPage() {
   const session = await auth();
 
@@ -65,8 +80,8 @@ export default async function DashboardPage() {
 
   return (
     <main className="page-shell">
-      <div className="page-container flex max-w-5xl flex-col gap-8">
-        <section className="page-header page-header--split">
+      <div className={dashboardLayout}>
+        <section className="page-header split-header">
           <div>
             <p className="eyebrow">Dashboard</p>
             <h1 className="page-title text-5xl md:text-6xl">
@@ -77,7 +92,7 @@ export default async function DashboardPage() {
               verification status, and conversations in one place.
             </p>
           </div>
-          <div className="page-header__actions">
+          <div className="header-actions">
             <Link href="/listings/new" className="button-primary">
               Create listing
             </Link>
@@ -87,7 +102,7 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <section className={statsGrid}>
           <article className="stat-card p-6">
             <p className="text-sm text-stone-400">Email</p>
             <p className="mt-2 text-lg text-white">{session.user.email}</p>
@@ -113,7 +128,7 @@ export default async function DashboardPage() {
         </section>
 
         <section className="section-panel p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className={sectionTopRow}>
             <div>
               <p className="eyebrow eyebrow-muted">Student Verification</p>
               <h2 className="mt-3 text-3xl text-white">
@@ -163,7 +178,7 @@ export default async function DashboardPage() {
         </section>
 
         <section className="section-panel p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className={sectionTopRow}>
             <div>
               <p className="eyebrow eyebrow-muted">Your Listings</p>
               <h2 className="mt-3 text-3xl text-white">Seller workspace</h2>
@@ -176,13 +191,13 @@ export default async function DashboardPage() {
           {listings.length === 0 ? (
             <div className="empty-state mt-6 p-6">
               <p className="text-lg text-white">No listings yet.</p>
-              <p className="mt-2 max-w-xl text-sm leading-7 text-stone-400">
+              <p className={emptyListingText}>
                 Create your first listing to start turning this dashboard into a
                 working seller portal.
               </p>
             </div>
           ) : (
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className={listingGrid}>
               {listings.map((listing) => (
                 <article key={listing.id} className="surface-card p-6">
                   <div className="image-frame mb-5 h-40">
@@ -194,18 +209,18 @@ export default async function DashboardPage() {
                         className="object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-stone-500">
+                      <div className={noImageClass}>
                         No image uploaded
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-start justify-between gap-4">
+                  <div className={listingCardTop}>
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-stone-500">
+                      <p className={listingCategoryText}>
                         {listing.category}
                       </p>
-                      <h3 className="mt-2 text-xl font-semibold text-white">
+                      <h3 className={listingTitleText}>
                         {listing.title}
                       </h3>
                     </div>
@@ -214,40 +229,50 @@ export default async function DashboardPage() {
                     </span>
                   </div>
 
-                  <div className="mt-6 flex items-end justify-between gap-4">
+                  <div className={listingBottomRow}>
                     <div>
-                      <p className="text-sm text-stone-400">Price</p>
-                      <p className="mt-1 text-2xl font-semibold text-white">
+                      <p className={priceLabelText}>Price</p>
+                      <p className={priceValueText}>
                         {formatListingPrice(listing.price)}
                       </p>
                     </div>
-                    <p className="text-sm text-stone-500">
+                    <p className={listingDateText}>
                       {listing.createdAt.toLocaleDateString()}
                     </p>
                   </div>
 
-                  <Link
-                    href={`/listings/${listing.id}`}
-                    className="mt-6 inline-flex text-sm font-medium text-amber-100"
-                  >
-                    Open listing
-                  </Link>
-                  <Link
-                    href={`/listings/${listing.id}/edit`}
-                    className="mt-3 inline-flex text-sm font-medium text-stone-200"
-                  >
-                    Edit listing
-                  </Link>
+                  <div className="listing-card-actions">
+                    <Link
+                      href={`/listings/${listing.id}`}
+                      className="button-primary listing-card-button"
+                    >
+                      Open listing
+                    </Link>
+                    <Link
+                      href={`/listings/${listing.id}/edit`}
+                      className="button-primary listing-card-button"
+                    >
+                      Edit listing
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
           )}
         </section>
 
-        <section className="flex flex-wrap gap-4">
+        <section className={footerLinks}>
+          <Link href="/dashboard" className="button-secondary">
+            Overview
+          </Link>
           <Link href="/saved" className="button-secondary">
             Saved listings
           </Link>
+          {session.user.role === "ADMIN" ? (
+            <Link href="/admin" className="button-secondary">
+              Admin controls
+            </Link>
+          ) : null}
           {session.user.role === "ADMIN" ? (
             <Link href="/admin/reports" className="button-secondary">
               Review reports
@@ -257,7 +282,7 @@ export default async function DashboardPage() {
             Browse marketplace
           </Link>
           <Link href="/" className="button-secondary">
-            Back to home
+            Home
           </Link>
           <form
             action={async () => {

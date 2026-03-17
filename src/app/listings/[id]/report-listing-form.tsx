@@ -19,7 +19,7 @@ export function ReportListingForm({ listingId }: ReportListingFormProps) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
   return (
-    <form action={formAction} className="mt-6 space-y-4">
+    <form action={formAction} className="space-y-4">
       <div className="space-y-2">
         <label className="field-label" htmlFor={`listing-report-reason-${listingId}`}>
           Report reason

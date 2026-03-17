@@ -69,29 +69,20 @@ export function AiAssistButton({
   }
 
   return (
-    <div className="surface-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="eyebrow eyebrow-muted">AI Assist</p>
-          <p className="mt-2 text-sm leading-7 text-stone-300">
-            Suggest a cleaner category and a more effective description from the
-            draft you already wrote.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClick}
-          disabled={isLoading}
-          className="button-secondary disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {isLoading ? "Generating..." : "Generate with AI"}
-        </button>
-      </div>
+    <div className="ai-row">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={isLoading}
+        className="button-secondary ai-button-small disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {isLoading ? "Generating..." : "Generate with AI"}
+      </button>
 
-      {error ? <p className="field-error mt-4">{error}</p> : null}
+      {error ? <p className="field-error mt-3">{error}</p> : null}
 
       {tips.length > 0 ? (
-        <div className="mt-4">
+        <div className="mt-3">
           <p className="text-sm text-stone-300">Quick selling tips:</p>
           <ul className="mt-2 space-y-2 text-sm text-stone-400">
             {tips.map((tip) => (
