@@ -4,6 +4,7 @@ import {
   Newsreader,
   Space_Grotesk,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
       >
         <SiteHeader />
         {children}
+        <Analytics />
       </body>
     </html>
   );
